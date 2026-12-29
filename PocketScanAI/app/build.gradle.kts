@@ -20,6 +20,21 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // A real upload keystore is used when POCKETSCAN_KEYSTORE is provided (CI or local release).
+    // Otherwise the release variant is signed with the debug key so the APK stays installable
+    // for direct (sideload) distribution of this open-source app.
+    signingConfigs {
+        create("distribute") {
+            val keystorePath = System.getenv("POCKETSCAN_KEYSTORE")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("POCKETSCAN_STORE_PASSWORD")
+                keyAlias = System.getenv("POCKETSCAN_KEY_ALIAS") ?: "pocketscan"
+                keyPassword = System.getenv("POCKETSCAN_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -28,6 +43,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = if (!System.getenv("POCKETSCAN_KEYSTORE").isNullOrBlank()) {
+                signingConfigs.getByName("distribute")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
         debug {
             isMinifyEnabled = false
