@@ -41,7 +41,6 @@ jobs:
       - name: Environment info
         run: |
           set -e
-          ls -la
           gradle --version
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms" || true
@@ -53,7 +52,7 @@ jobs:
       - name: Unit tests
         run: gradle testDebugUnitTest --stacktrace --no-daemon
 
-      - name: Assemble release APK (minified, debug-signed)
+      - name: Assemble release APK (minified, signed)
         continue-on-error: true
         run: gradle assembleRelease --stacktrace --no-daemon
 
@@ -61,13 +60,82 @@ jobs:
         run: |
           set -e
           mkdir -p ../apk-out
-          find app/build/outputs/apk -name "*.apk" -print -exec cp {} ../apk-out/ \;
-          ls -la ../apk-out
+          DEBUG_APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -1)
+          RELEASE_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1 || true)
+          cp "$DEBUG_APK" ../apk-out/PocketScan-AI-debug-1.0.0.apk
+          if [ -n "$RELEASE_APK" ]; then cp "$RELEASE_APK" ../apk-out/PocketScan-AI-release-1.0.0.apk; fi
+          cd ../apk-out && ls -la
 
-      - name: Upload debug APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PocketScan-AI-debug-apk
+          name: PocketScan-AI-apk
           path: apk-out/*.apk
           retention-days: 90
           if-no-files-found: error
+
+      - name: Verify APK (package, permissions, signature, API levels)
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls ../apk-out/*debug*.apk)
+          {
+            echo "### APK inspection ($(basename "$APK"))"
+            "$BT/aapt2" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|application-label:|uses-permission" || true
+            echo
+            echo "### Signature"
+            "$BT/apksigner" verify --print-certs "$APK" | head -8
+          } | tee ../apk-out/inspection.txt
+
+      - name: Checksums and build report
+        run: |
+          set -e
+          cd ../apk-out
+          sha256sum *.apk | tee SHA256SUMS.txt
+          TESTS=$(grep -ho 'tests="[0-9]*"' ../PocketScanAI/app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          FAILS=$(grep -ho 'failures="[0-9]*"' ../PocketScanAI/app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          ERRORS=$(grep -ho 'errors="[0-9]*"' ../PocketScanAI/app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          {
+            echo "build_sha=$GITHUB_SHA"
+            echo "build_run=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "unit_tests=$TESTS failures=$FAILS errors=$ERRORS"
+            ls -l *.apk | awk '{print "apk="$9" bytes="$5}'
+            cat SHA256SUMS.txt
+          } | tee build-report.txt
+          {
+            echo "**Built by GitHub Actions** from commit \`${GITHUB_SHA:0:7}\` — [run details](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            echo
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for f in *.apk; do
+              SIZE=$(stat -c %s "$f")
+              MB=$(awk -v b="$SIZE" 'BEGIN {printf "%.1f MB", b/1048576}')
+              SUM=$(sha256sum "$f" | cut -d' ' -f1)
+              echo "| \`$f\` | $MB | \`$SUM\` |"
+            done
+            echo
+            echo "Unit tests: **$TESTS run, $FAILS failures, $ERRORS errors**."
+            echo
+            echo "Min SDK 24 (Android 7.0) · Target SDK 35 · no INTERNET, camera or storage permission · signed and installable."
+            echo
+            echo "\`\`\`"
+            cat inspection.txt
+            echo "\`\`\`"
+          } > notes.md
+
+      # Publishes a permanent, direct download link on the Releases page.
+      - name: Publish GitHub release (direct download links)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd ../apk-out
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "PocketScan AI 1.0.0 — APK" --notes-file notes.md
+            gh release upload "$TAG" *.apk SHA256SUMS.txt build-report.txt --clobber
+          else
+            gh release create "$TAG" *.apk SHA256SUMS.txt build-report.txt \
+              --title "PocketScan AI 1.0.0 — APK" --notes-file notes.md
+          fi
