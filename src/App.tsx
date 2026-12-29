@@ -2,6 +2,7 @@ import { useState } from "react";
 import PhoneMock from "./components/PhoneMock";
 import SourceBrowser from "./components/SourceBrowser";
 import { found, modules, notRun, verified } from "./data/report";
+import { APK_CHECKSUMS, APK_DEBUG, APK_RELEASE, APP_VERSION, ALL_RELEASES, BUILD, BUILD_REPORT, RELEASE_PAGE, WORKFLOW_PAGE } from "./data/download";
 import { buildZip } from "./lib/zip";
 import { kotlinFiles, sourceFiles, totalLines } from "./lib/sources";
 
@@ -75,12 +76,20 @@ export default function App() {
             </span>
             <span className="font-semibold">PocketScan AI</span>
           </a>
-          <nav className="hidden gap-6 text-sm text-[#8FA0B5] sm:flex">
-            <a className="hover:text-white" href="#features">Features</a>
-            <a className="hover:text-white" href="#verification">Verification</a>
-            <a className="hover:text-white" href="#source">Source</a>
-            <a className="hover:text-white" href="#install">Get the APK</a>
-          </nav>
+          <div className="flex items-center gap-4">
+            <nav className="hidden gap-6 text-sm text-[#8FA0B5] sm:flex">
+              <a className="hover:text-white" href="#features">Features</a>
+              <a className="hover:text-white" href="#verification">Verification</a>
+              <a className="hover:text-white" href="#source">Source</a>
+              <a className="hover:text-white" href="#install">Get the APK</a>
+            </nav>
+            <a
+              href={APK_RELEASE}
+              className="rounded-lg bg-[#14B8A6] px-3.5 py-2 text-xs font-semibold text-[#042F2B] transition hover:bg-teal-300"
+            >
+              Download APK
+            </a>
+          </div>
         </div>
       </header>
 
@@ -100,13 +109,30 @@ export default function App() {
                 PocketScan AI is a complete, offline document scanner for Android: smart scanning, on-device OCR with full-text search, a PDF studio, a CNIC merger, background removal and a biometric vault.
                 This page is the project portal — the full source code, the verified build report and install instructions.
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#source" className="rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#042F2B] transition hover:bg-teal-300">Browse the source</a>
-                <button onClick={download} disabled={downloading} className="rounded-xl border border-[#2a3646] bg-[#141B24] px-5 py-3 text-sm font-semibold text-white transition hover:border-teal-500">
-                  Download source (.zip)
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href={APK_RELEASE}
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#042F2B] transition hover:bg-teal-300"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                  </svg>
+                  Download APK · v{APP_VERSION}
+                </a>
+                <a
+                  href={RELEASE_PAGE}
+                  className="rounded-xl border border-[#2a3646] bg-[#141B24] px-5 py-3 text-sm font-semibold text-white transition hover:border-teal-500"
+                >
+                  All builds &amp; checksums
+                </a>
+                <button onClick={download} disabled={downloading} className="rounded-xl px-5 py-3 text-sm font-semibold text-teal-300 transition hover:text-teal-200">
+                  Source (.zip) ↓
                 </button>
-                <a href="#install" className="rounded-xl px-5 py-3 text-sm font-semibold text-teal-300 hover:text-teal-200">How to get the APK →</a>
               </div>
+              <p className="mt-3 text-xs text-[#8FA0B5]">
+                Ready-to-install signed APK · Android 7.0+ · built by GitHub Actions from this repository ·{" "}
+                <a className="text-teal-300 hover:text-teal-200" href="#install">install guide</a>
+              </p>
               <dl className="mt-10 grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4">
                 {[
                   [String(sourceFiles.length), "project files"],
@@ -215,47 +241,97 @@ export default function App() {
           <SourceBrowser />
         </Section>
 
-        <Section id="install" eyebrow="Get the app" title="Obtaining and installing the APK">
-          <div className="grid gap-6 lg:grid-cols-2">
+        <Section id="install" eyebrow="Get the app" title="Download and install the APK">
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="rounded-2xl border border-teal-500/40 bg-teal-500/[0.07] p-6">
+              <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-teal-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-400" /> Ready now · built by CI
+              </div>
+              <h3 className="mb-1 text-lg font-semibold">PocketScan AI {APP_VERSION}</h3>
+              <p className="mb-5 text-sm text-[#8FA0B5]">
+                Both files below are assembled, unit-tested, signed and published automatically by GitHub Actions from the
+                source in this repository. Pick one and install.
+              </p>
+              <div className="space-y-3">
+                <a href={APK_RELEASE} className="flex items-center justify-between gap-4 rounded-xl bg-[#14B8A6] px-4 py-3.5 text-sm font-semibold text-[#042F2B] transition hover:bg-teal-300">
+                  <span className="flex items-center gap-2.5">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+                    <span>
+                      <span className="block">Download release APK</span>
+                      <span className="block text-[11px] font-medium text-[#042F2B]/70">PocketScan-AI-release-{APP_VERSION}.apk · {BUILD.releaseSize} · recommended, R8-minified</span>
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-bold">APK</span>
+                </a>
+                <a href={APK_DEBUG} className="flex items-center justify-between gap-4 rounded-xl border border-[#2a3646] bg-[#141B24] px-4 py-3.5 text-sm font-semibold text-white transition hover:border-teal-500">
+                  <span className="flex items-center gap-2.5">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal-300" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+                    <span>
+                      <span className="block">Download debug APK</span>
+                      <span className="block text-[11px] font-medium text-[#8FA0B5]">PocketScan-AI-debug-{APP_VERSION}.apk · {BUILD.debugSize} · identical features, larger</span>
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-bold text-teal-300">APK</span>
+                </a>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#8FA0B5]">
+                <a className="text-teal-300 hover:text-teal-200" href={APK_CHECKSUMS}>SHA-256 checksums</a>
+                <a className="text-teal-300 hover:text-teal-200" href={BUILD_REPORT}>Build report</a>
+                <a className="text-teal-300 hover:text-teal-200" href={RELEASE_PAGE}>Release notes</a>
+                <a className="text-teal-300 hover:text-teal-200" href={ALL_RELEASES}>All releases</a>
+                <a className="text-teal-300 hover:text-teal-200" href={WORKFLOW_PAGE}>Build workflow</a>
+              </div>
+            </div>
             <div className="rounded-2xl border border-[#232D3B] bg-[#141B24] p-6">
-              <h3 className="mb-1 text-lg font-semibold">Option 1 — GitHub Actions (no tools needed)</h3>
-              <p className="mb-4 text-sm text-[#8FA0B5]">Free, runs in the cloud, produces an installable debug APK.</p>
+              <h3 className="mb-3 text-lg font-semibold">Installing on your phone</h3>
+              <ol className="grid gap-3 text-sm text-slate-300">
+                {[
+                  "Open the download link on the phone (or transfer the .apk file to it).",
+                  "Open the file from Downloads / Files. Android asks to allow “Install unknown apps” for the browser or file manager — allow it once.",
+                  "Tap Install, then Open. Android 7.0 (API 24) or newer is required.",
+                  "First scan: Google Play services may download the scanner module once. Gallery import and offline OCR work immediately.",
+                ].map((t, i) => (
+                  <li key={t} className="rounded-xl border border-[#232D3B] bg-[#0E141B] p-4">
+                    <div className="mb-1.5 text-xs font-bold text-teal-300">STEP {i + 1}</div>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs text-[#8FA0B5]">
+                With USB debugging instead: <code className="rounded bg-[#0E141B] px-1.5 py-0.5 text-teal-200">adb install PocketScan-AI-release-{APP_VERSION}.apk</code>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-[#232D3B] bg-[#141B24] p-6">
+              <h3 className="mb-1 text-lg font-semibold">Rebuild it yourself (no tools needed)</h3>
+              <p className="mb-4 text-sm text-[#8FA0B5]">The same workflow that produced the links above runs on every push.</p>
               <ol className="space-y-3 text-sm text-slate-300">
                 {[
-                  "Download the source ZIP above and unzip it. The folder PocketScanAI/ is the repository root.",
-                  "Create a new GitHub repository and push the contents to the main branch.",
-                  "Open Actions → Build APK → Run workflow (it also runs on every push to main).",
-                  "When it finishes (≈ 5–10 min), open the run and download the artifact PocketScan-AI-Debug-APK (kept for 14 days).",
-                  "Unzip it to get app-debug.apk.",
+                  "Fork or clone this repository — PocketScanAI/ is the Android project, the workflow lives in .github/workflows/.",
+                  "Open Actions → Build PocketScan AI APK → Run workflow (it also runs on every push).",
+                  "When it finishes (≈ 8 min) the APKs are attached to the release and to the run artifact PocketScan-AI-apk.",
+                  "Unit tests run in the same job; a failing test fails the build before anything is published.",
                 ].map((t, i) => (
                   <li key={t} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-xs font-bold text-teal-300">{i + 1}</span>{t}</li>
                 ))}
               </ol>
             </div>
             <div className="rounded-2xl border border-[#232D3B] bg-[#141B24] p-6">
-              <h3 className="mb-1 text-lg font-semibold">Option 2 — build locally</h3>
+              <h3 className="mb-1 text-lg font-semibold">Build locally</h3>
               <p className="mb-4 text-sm text-[#8FA0B5]">JDK 17 + Android SDK 35 (Android Studio Ladybug or newer).</p>
               <pre className="overflow-auto rounded-xl border border-[#232D3B] bg-[#0E141B] p-4 font-mono text-[12px] leading-6 text-teal-200">{`cd PocketScanAI
 echo "sdk.dir=/path/to/Android/sdk" > local.properties
 gradle wrapper --gradle-version 8.10.2   # once
 ./gradlew testDebugUnitTest
-./gradlew assembleDebug
+./gradlew assembleDebug        # or assembleRelease
 # → app/build/outputs/apk/debug/app-debug.apk`}</pre>
+              <p className="mt-3 text-xs text-[#8FA0B5]">
+                A release build is signed with your own keystore when <code className="rounded bg-[#0E141B] px-1.5 py-0.5 text-teal-200">POCKETSCAN_KEYSTORE</code> is set;
+                otherwise it falls back to the debug key so it stays installable.
+              </p>
             </div>
-          </div>
-          <div className="mt-6 rounded-2xl border border-[#232D3B] bg-[#141B24] p-6">
-            <h3 className="mb-3 text-lg font-semibold">Installing on your phone</h3>
-            <ol className="grid gap-3 text-sm text-slate-300 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                "Copy app-debug.apk to the phone (USB, cloud drive or messaging).",
-                "Open it from Files. When asked, allow “Install unknown apps” for that app.",
-                "Tap Install, then Open. Android 7.0 (API 24) or newer is required.",
-                "First scan: Google Play services may download the scanner module once. Gallery import and OCR work immediately.",
-              ].map((t, i) => (
-                <li key={t} className="rounded-xl border border-[#232D3B] bg-[#0E141B] p-4"><div className="mb-2 text-xs font-bold text-teal-300">STEP {i + 1}</div>{t}</li>
-              ))}
-            </ol>
-            <p className="mt-4 text-xs text-[#8FA0B5]">Or with a USB cable and USB debugging on: <code className="rounded bg-[#0E141B] px-1.5 py-0.5 text-teal-200">adb install app-debug.apk</code>. The debug APK is signed with the standard debug key; sign your own release build before publishing.</p>
           </div>
         </Section>
       </main>

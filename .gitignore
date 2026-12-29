@@ -1,0 +1,21 @@
+# Node / Vite
+node_modules/
+dist/
+*.local
+.vite/
+
+# Android / Gradle build output
+PocketScanAI/.gradle/
+PocketScanAI/build/
+PocketScanAI/app/build/
+PocketScanAI/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Tooling
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

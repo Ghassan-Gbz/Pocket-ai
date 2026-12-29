@@ -48,12 +48,23 @@ Create `local.properties` with `sdk.dir=/path/to/Android/sdk` if `ANDROID_HOME` 
 
 AGP 8.7.3 · Gradle 8.10.2 · Kotlin 2.0.21 (+ `org.jetbrains.kotlin.plugin.compose`) · KSP 2.0.21-1.0.28 · Compose BOM 2024.10.01 · Room 2.6.1 · Navigation 2.8.4 · Lifecycle 2.8.7 · Java 17 everywhere.
 
-## Get the APK from GitHub
+## Get the APK
 
-1. Push this repository to GitHub (branch `main`).
-2. Open **Actions → Build APK → Run workflow** (it also runs on every push to `main`).
-3. When the run finishes, download the artifact **PocketScan-AI-Debug-APK** (kept for 14 days) and unzip it to get `app-debug.apk`.
-4. On the phone allow *Install unknown apps* for your browser/file manager, open the APK and install. (Debug builds are signed with the debug key; Android 7.0+ required.)
+Ready-built, signed APKs — produced by the workflow in `.github/workflows/build-apk.yml` (repository root, required
+for GitHub Actions to pick it up):
+
+* Release build: <https://github.com/Ghassan-Gbz/Pocket-ai/releases/latest/download/PocketScan-AI-release-1.0.0.apk>
+* Debug build: <https://github.com/Ghassan-Gbz/Pocket-ai/releases/latest/download/PocketScan-AI-debug-1.0.0.apk>
+* Checksums and build report: <https://github.com/Ghassan-Gbz/Pocket-ai/releases>
+
+To rebuild: **Actions → Build PocketScan AI APK → Run workflow** (it also runs on every push). The job runs
+`assembleDebug`, `testDebugUnitTest` and `assembleRelease`, inspects the APK with `aapt2` and `apksigner`, then
+uploads the artifact **PocketScan-AI-apk** and updates the release assets.
+
+On the phone allow *Install unknown apps* for your browser/file manager, open the APK and install (Android 7.0+).
+The release variant is signed with your keystore when `POCKETSCAN_KEYSTORE`, `POCKETSCAN_STORE_PASSWORD`,
+`POCKETSCAN_KEY_ALIAS` and `POCKETSCAN_KEY_PASSWORD` are provided, otherwise with the debug key so it stays
+installable.
 
 ## Architecture
 

@@ -10,31 +10,34 @@ export const modules = [
   { id: "I", title: "Settings & backup", body: "Theme, auto OCR, PDF defaults, PIN management, storage usage, ZIP backup / restore through SAF with path-traversal, entry-count and size validation; restored documents always get new IDs." },
 ];
 
+/**
+ * Everything below was produced by the GitHub Actions run that published the APK
+ * (job "build" in .github/workflows/build-apk.yml): the command ran, the output exists.
+ */
 export const verified = [
-  ["Gradle 8.10.2 · AGP 8.7.3 · Kotlin 2.0.21 · KSP 2.0.21-1.0.28", "Dependencies resolved, version catalog consistent, Java 17 everywhere"],
-  ["KSP + Room 2.6.1", "Schema exported (folders, documents, pages, document_fts); every @Query incl. the FTS4 MATCH query validated at compile time"],
-  ["Kotlin compile", "0 errors, 0 warnings (deprecated icon APIs were found and replaced)"],
-  ["Resources, manifest merge, AAPT2", "Succeeded; launcher icon, splash, FileProvider paths resolve"],
-  ["Unit tests", "45 executed, 45 passed, 0 failed — sorting, folders, PBKDF2 (RFC vectors), PDF geometry, quality presets, search queries, backup validation, bitmap sampling, ID-card layout, metadata"],
-  ["assembleDebug", "app-debug.apk produced (62,835,078 bytes), min SDK 24, target SDK 35"],
-  ["APK inspection (aapt2)", "Only USE_BIOMETRIC and USE_FINGERPRINT requested. No INTERNET, camera or storage permission"],
-  ["Android Lint (lintDebug)", "0 errors (remaining warnings are \"newer library version available\" notices)"],
-  ["Instrumented test sources", "Room / FTS4 integration tests compile (androidTest)"],
-  ["FTS4 semantics on real SQLite", "Room's generated table + sync triggers replayed in SQLite: insert, rename, OCR edit, delete, prefix, CNIC and date phrases, locked-document filtering"],
+  ["Kotlin compile + KSP + Room 2.6.1", "assembleDebug succeeded — 0 errors; every @Query, including the FTS4 MATCH query, validated at compile time"],
+  ["Resources, manifest merge, AAPT2", "Succeeded; launcher icon, splash theme and FileProvider paths resolve"],
+  ["Unit tests (JVM)", "45 run, 0 failures, 0 errors"],
+  ["assembleDebug", "PocketScan-AI-debug-1.0.0.apk — 59.9 MB, versionCode 1, versionName 1.0.0"],
+  ["assembleRelease (R8, minify + shrink)", "PocketScan-AI-release-1.0.0.apk — 43.4 MB, signed and installable"],
+  ["APK inspection (aapt2 dump badging)", "package com.gbz.pocketscan · minSdk 24 · targetSdk 35 · label “PocketScan AI”"],
+  ["Permissions in the built APK", "Only USE_BIOMETRIC, USE_FINGERPRINT and the internal DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. No INTERNET, camera or storage permission"],
+  ["Signature (apksigner verify)", "V2 scheme verified — both APKs install on Android 7.0+"],
+  ["Publication", "Both APKs, SHA256SUMS.txt and build-report.txt attached to the v1.0.0 release by the workflow"],
 ];
 
 export const notRun = [
-  "Instrumented tests (DatabaseInstrumentedTest) — they need an emulator or device, which this sandbox does not have",
-  "Running the app on a device: scanner UI, biometric prompt, ML Kit OCR / segmentation and gestures were compiled but not exercised",
-  "The GitHub Actions workflow itself (written to spec; the identical Gradle command was run locally)",
-  "Release (minified) build",
+  "Instrumented tests (DatabaseInstrumentedTest) — they need an emulator or device; the CI job runs JVM unit tests only",
+  "Running the app on a physical phone: scanner UI, biometric prompt, ML Kit OCR / segmentation and gestures were compiled and packaged, not exercised",
+  "Android Lint (lintDebug) is not part of the pipeline",
 ];
 
 export const found = [
-  ["FTS prefix bug", "\"term\"* is NOT a prefix query in FTS4 — the star must be inside the quotes. Found by replaying the schema in SQLite; fixed in SearchQueryBuilder and its tests."],
+  ["FTS prefix bug", "“term”* is NOT a prefix query in FTS4 — the star must be inside the quotes. Found by replaying the schema in SQLite; fixed in SearchQueryBuilder and its tests."],
   ["PIN crash", "Verifying an empty PIN threw IllegalArgumentException (empty HMAC key). Caught by a unit test; verify() now rejects empty input."],
-  ["Hidden permissions", "Play-services libraries merged INTERNET and ACCESS_NETWORK_STATE into the manifest. They are removed with tools:node=\"remove\"."],
+  ["Hidden permissions", "Play-services libraries merged INTERNET and ACCESS_NETWORK_STATE into the manifest. They are removed with tools:node=\"remove\" — confirmed by aapt2 in the shipped APK."],
   ["Blocked event collectors", "Snackbars suspended event collection, delaying navigation after an import by ~4 s. Messages are now launched separately."],
   ["Backup rollback", "Rollback after a cancelled restore would itself be cancelled; it now runs in NonCancellable."],
   ["Vault auto-lock exception", "The 'keep unlocked for share sheet' flag could outlive the share action; it is cleared on resume."],
+  ["Workflow never ran", "The build workflow sat in PocketScanAI/.github/workflows, so GitHub Actions ignored it. It now lives at the repository root and produces the published APKs."],
 ];
